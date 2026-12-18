@@ -48,7 +48,7 @@ the same score when only the visual changes.
 | The ending delivers the title's promise | Motion, edit, sound and caption in sync |
 | Closing and CTA feel natural, where applicable | The style reinforces the subject and separates illustration from evidence |
 
-Deliver both scores with the visible sum, one piece of timed evidence, the biggest weakness and the highest-impact change. Identify the version and
+For a long video, go through the [long-video assembly checklist](long-video-assembly-checklist.md) before the aesthetics score and cite the timestamp of every failed item. Deliver both scores with the visible sum, one piece of timed evidence, the biggest weakness and the highest-impact change. Identify the version and
 whether it was fully inspected or sampled. For a spoken CTA, judge the continuity of timbre, rhythm and volume between the last line and the invitation;
 if you only have a transcript and a loudness measurement, leave listening pending. Exclude from the recommendation any version the owner rejected, even
 with a high score. Scores are editorial judgement; retention and conversion depend on observed metrics. No score replaces fact-checking, licence checks,
