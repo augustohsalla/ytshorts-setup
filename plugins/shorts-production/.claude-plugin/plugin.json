@@ -1,0 +1,15 @@
+{
+  "name": "shorts-production",
+  "version": "0.1.0",
+  "description": "From an approved script to files: a data-driven block renderer (a Short is a JSON spec), long-video assembly from a reusable spine kit, thumbnails, footage tools, free (Edge TTS) and paid (ElevenLabs) voices.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "render",
+    "voice",
+    "ffmpeg",
+    "youtube-shorts"
+  ]
+}

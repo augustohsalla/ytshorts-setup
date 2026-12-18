@@ -1,0 +1,15 @@
+{
+  "name": "channel-analytics",
+  "version": "0.1.0",
+  "description": "Local, on-demand metrics: a static dashboard fed by the YouTube Data API snapshots and Studio reads, a per-Short scoreboard, and an evidence dossier of human work for monetization appeals.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "analytics",
+    "dashboard",
+    "evidence",
+    "youtube-shorts"
+  ]
+}

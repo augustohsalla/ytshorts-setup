@@ -1,0 +1,9 @@
+{
+  "_note": "TikTok metrics (phase 1: filled by hand or from a TikTok Studio read). Edit with tiktok.py rather than by hand.",
+  "my-channel": {
+    "title": "My Channel",
+    "handle": "@myhandle",
+    "account": [],
+    "videos": []
+  }
+}

@@ -1,0 +1,63 @@
+{
+ "channel": "my-channel",
+ "id": "example-number",
+ "form": "NUMBER",
+ "chapter": "Example",
+ "theme": "collage",
+ "voice": {
+  "rate": "+10%"
+ },
+ "music": {
+  "seed": 3,
+  "bpm": 110
+ },
+ "loop": true,
+ "lines": [
+  {
+   "text": "Seven hundred days without a single sunset?",
+   "beats": [
+    {
+     "scene": "card",
+     "text": "700 DAYS",
+     "slot": "top"
+    },
+    {
+     "scene": "stamp",
+     "text": "NO SUNSET",
+     "at": "sunset"
+    }
+   ]
+  },
+  {
+   "text": "It sounds fake, right?",
+   "beats": [
+    {
+     "scene": "card",
+     "text": "FAKE?",
+     "slot": "center"
+    }
+   ]
+  },
+  {
+   "text": "But the number is real, and it keeps growing.",
+   "beats": [
+    {
+     "scene": "number",
+     "value": 700,
+     "suffix": " days"
+    }
+   ]
+  },
+  {
+   "text": "That is the whole story, and it loops back.",
+   "take": true,
+   "beats": [
+    {
+     "scene": "card",
+     "text": "700 DAYS",
+     "slot": "upper"
+    }
+   ]
+  }
+ ]
+}

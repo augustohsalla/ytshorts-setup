@@ -1,0 +1,15 @@
+{
+  "name": "agent-handoff",
+  "version": "0.1.0",
+  "description": "Multi-agent hygiene: backup-agent rules, a handoff file convention, a SessionStart hook, and safe git practice for several agents on one branch.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "handoff",
+    "git",
+    "youtube-shorts"
+  ]
+}

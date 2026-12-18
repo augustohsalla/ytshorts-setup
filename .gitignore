@@ -1,0 +1,7 @@
+# Repo
+scripts/.private-terms.txt
+__pycache__/
+*.pyc
+vendor/
+.env
+*.env

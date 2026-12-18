@@ -1,0 +1,15 @@
+{
+  "name": "shorts-writing",
+  "version": "0.1.0",
+  "description": "The writing layer of a Short: hooks, the script (retention, loops, VVSA) and the text around it (title, description, hashtags, on-screen text, pinned comment).",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "hooks",
+    "script",
+    "captions",
+    "youtube-shorts"
+  ]
+}

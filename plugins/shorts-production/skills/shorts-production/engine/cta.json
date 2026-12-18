@@ -1,0 +1,43 @@
+{
+ "_doc": "Closing comment/like ask appended to every Short. block.py cta_line() picks one variant per block id, by the spec's voice.voice_id (falls back to 'default'). Each variant is synthesized once per voice and then comes from the voice cache. Rules baked in: the ask comes BEFORE the closing line; a final question in the script is merged into the CTA's first sentence and followed by 'tail' (viewers leave at a bare closing question). Keep 'like_at' a word of 'text'. Add a key per voice_id or language; the examples below are pt-BR (default) and en.",
+ "tail": {
+  "text": "Me conta aqui nos comentários. E se curtiu, deixa o like: ajuda demais o canal.",
+  "say": "Me conta aqui nos comentários! E se curtiu... deixa o like, ajuda demais o canal.",
+  "card": "COMENTA AQUI",
+  "comment_at": "comentários"
+ },
+ "default": [
+  {
+   "text": "E você, já sabia disso? Me conta aqui nos comentários. E se curtiu, deixa o like: ajuda demais o canal.",
+   "say": "E você... já sabia disso? Me conta aqui nos comentários! E se curtiu, deixa o like... ajuda demais o canal.",
+   "like_at": "like",
+   "card": "E VOCÊ?"
+  },
+  {
+   "text": "Fala aí nos comentários: você já tinha ouvido falar disso? E se gostou, deixa o like, ajuda muito.",
+   "say": "Fala aí nos comentários: você já tinha ouvido falar disso? E se gostou... deixa o like! Ajuda muito.",
+   "like_at": "like",
+   "card": "COMENTA AQUI"
+  },
+  {
+   "text": "Conta pra mim nos comentários o que você achou. E se curtiu, um like ajuda demais o canal.",
+   "say": "Conta pra mim nos comentários o que você achou! E se curtiu... um like ajuda demais o canal.",
+   "like_at": "like",
+   "card": "E VOCÊ?"
+  }
+ ],
+ "en": [
+  {
+   "text": "Did you already know this? Tell me in the comments. And if you liked it, hit like: it helps the channel a lot.",
+   "say": "Did you already know this... tell me in the comments! And if you liked it, hit like. It helps the channel a lot.",
+   "like_at": "like",
+   "card": "YOUR TURN"
+  }
+ ],
+ "tail_en": {
+  "text": "Tell me in the comments. And if you liked it, hit like: it helps the channel a lot.",
+  "say": "Tell me in the comments! And if you liked it, hit like. It helps the channel a lot.",
+  "card": "COMMENT BELOW",
+  "comment_at": "comments"
+ }
+}

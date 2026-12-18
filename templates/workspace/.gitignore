@@ -1,0 +1,15 @@
+.env
+*.env
+runs/**/*.mp4
+runs/**/*.mp3
+runs/**/*.wav
+runs/**/_work/
+runs/**/frames/
+__pycache__/
+brand/kits/**/*.mp4
+brand/footage/*.mp4
+brand/footage/_cache/
+# local dashboard: snapshots and generated page (config files in dashboard/*.json are yours to keep)
+dashboard/data/
+dashboard/index.html
+dashboard/reports/

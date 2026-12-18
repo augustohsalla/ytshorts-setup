@@ -1,0 +1,15 @@
+{
+  "name": "shorts-research",
+  "version": "0.1.0",
+  "description": "Find what is spreading in a niche and turn it into original angles: trend scouting (YouTube Data API, outlier math, format and thumbnail playbooks) and idea generation.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "research",
+    "trends",
+    "ideas",
+    "youtube-shorts"
+  ]
+}

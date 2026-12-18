@@ -1,0 +1,15 @@
+{
+  "name": "pandora-direction",
+  "version": "0.1.0",
+  "description": "Integration with PANDORA (a separately installed local video studio) and a local collage kit: pick styles by content, score script and aesthetics separately, keep the channel's identity. Experimental.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "pandora",
+    "collage",
+    "integration",
+    "youtube-shorts"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "distribution",
+  "version": "0.1.0",
+  "description": "Getting the same checked blocks to platforms: a TikTok adaptation skill (reach cut and paid cut) and a post-publish pinned-comment follow-up.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "tiktok",
+    "youtube",
+    "publishing",
+    "youtube-shorts"
+  ]
+}

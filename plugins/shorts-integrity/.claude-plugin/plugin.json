@@ -1,0 +1,15 @@
+{
+  "name": "shorts-integrity",
+  "version": "0.1.0",
+  "description": "The gates that keep a channel honest and monetizable: a fact-checker with an enforceable, hash-based verdict record, and an originality guard with batch-variety and hook-overlap checks.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "fact-check",
+    "originality",
+    "policy",
+    "youtube-shorts"
+  ]
+}

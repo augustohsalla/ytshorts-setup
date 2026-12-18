@@ -1,0 +1,6 @@
+{
+  "_note": "video ID -> pipeline data. build.py adds new public videos itself when the title matches episode.json or an upload*.md '**Title:**' line ('_auto'); edit by hand otherwise. 'block' = block spec; 'episode' = a long video's episode.json.",
+  "VIDEO_ID_EXAMPLE": {
+    "block": "runs/my-channel/2026-W01/blocks/example.json"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "_nota": "Dossier manifest. To add a video: copy an entry of the same group and adjust slug/bloco/video_id/data/titulo/trabalho; then run: python collect.py <folder-text>. Paths may use {dir}, {bloco} and {trabalho}. Glob patterns (**) are allowed.",
+  "limites": {
+    "copiar_kb": 700,
+    "sessao_gap_min": 120,
+    "sessao_extra_min": 20
+  },
+  "pendentes": [],
+  "grupos": {
+    "my-channel-short": {
+      "canal": "my-channel",
+      "canal_nome": "My Channel",
+      "plataforma": "YouTube",
+      "tipo": "Short",
+      "dir": "runs/my-channel/2026-W01",
+      "spec": "{dir}/blocks/{bloco}.json",
+      "roteiro": {
+        "proprio": [
+          "{dir}/blocks/{bloco}.json"
+        ],
+        "compartilhado": [
+          "{dir}/episode.json"
+        ]
+      },
+      "fatos": {
+        "compartilhado": [
+          "{dir}/fact-check.md",
+          "{dir}/fact-check.json"
+        ]
+      },
+      "fatos_json": [
+        "{dir}/fact-check.json"
+      ],
+      "direcao": {
+        "proprio": [
+          "{dir}/blocks/{bloco}.json"
+        ]
+      },
+      "material": {
+        "compartilhado": [
+          "brand/footage/README.md",
+          "brand/footage/manifest.json"
+        ]
+      },
+      "voz": {
+        "compartilhado": []
+      },
+      "renders": {
+        "proprio": [
+          "{dir}/blocks/{bloco}_9x16.mp4"
+        ]
+      },
+      "publicacao": {
+        "arquivo": "{dir}/upload.md",
+        "marcador": "`{bloco}`"
+      },
+      "voz_nota": "Synthetic voice (altered-content label ON in every upload).",
+      "papel_dono": "Chose the niche and format, approved topics and scripts, reviewed every block, and decided every schedule and version swap. Rule: nothing is published without the owner's approval.",
+      "ferramentas": "An AI agent (research, script, fact-check with 2+ sources, scene direction, review), a paid synthetic voice, a local render engine (Python + ffmpeg), licensed images and footage (author and licence in the publishing package)."
+    }
+  },
+  "videos": [
+    {
+      "grupo": "my-channel-short",
+      "slug": "example",
+      "bloco": "example",
+      "video_id": "VIDEO_ID",
+      "titulo": "Example title",
+      "data": "2026-01-05",
+      "termos": [
+        "example"
+      ],
+      "status": "scheduled",
+      "pasta": "2026-01-05_my-channel_example",
+      "trabalho": "runs/my-channel/2026-W01"
+    }
+  ]
+}

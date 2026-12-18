@@ -1,0 +1,71 @@
+{
+  "name": "ytshorts-setup",
+  "owner": {
+    "name": "YTShortsSetup"
+  },
+  "metadata": {
+    "description": "Skills, rules and tools for running faceless YouTube Shorts channels as a gated, evidence-based pipeline."
+  },
+  "plugins": [
+    {
+      "name": "shorts-research",
+      "source": "./plugins/shorts-research",
+      "description": "Find what is spreading in a niche and turn it into original angles: trend scouting (YouTube Data API, outlier math, format and thumbnail playbooks) and idea generation.",
+      "category": "content-production"
+    },
+    {
+      "name": "shorts-writing",
+      "source": "./plugins/shorts-writing",
+      "description": "The writing layer of a Short: hooks, the script (retention, loops, VVSA) and the text around it (title, description, hashtags, on-screen text, pinned comment).",
+      "category": "content-production"
+    },
+    {
+      "name": "shorts-integrity",
+      "source": "./plugins/shorts-integrity",
+      "description": "The gates that keep a channel honest and monetizable: a fact-checker with an enforceable, hash-based verdict record, and an originality guard with batch-variety and hook-overlap checks.",
+      "category": "content-production"
+    },
+    {
+      "name": "channel-ops",
+      "source": "./plugins/channel-ops",
+      "description": "Create, review and run channels as a portfolio: channel profiles, a channel creator (name/handle check, art, package), an independent reviewer, performance review and the launch-gate strategy.",
+      "category": "content-production"
+    },
+    {
+      "name": "shorts-pipeline",
+      "source": "./plugins/shorts-pipeline",
+      "description": "The weekly orchestrator that chains every other skill in order with gates between steps; supports long-first and shorts-first strategy.",
+      "category": "content-production"
+    },
+    {
+      "name": "shorts-production",
+      "source": "./plugins/shorts-production",
+      "description": "From an approved script to files: a data-driven block renderer (a Short is a JSON spec), long-video assembly from a reusable spine kit, thumbnails, footage tools, free (Edge TTS) and paid (ElevenLabs) voices.",
+      "category": "content-production"
+    },
+    {
+      "name": "distribution",
+      "source": "./plugins/distribution",
+      "description": "Getting the same checked blocks to platforms: a TikTok adaptation skill (reach cut and paid cut) and a post-publish pinned-comment follow-up.",
+      "category": "content-production"
+    },
+    {
+      "name": "channel-analytics",
+      "source": "./plugins/channel-analytics",
+      "description": "Local, on-demand metrics: a static dashboard fed by the YouTube Data API snapshots and Studio reads, a per-Short scoreboard, and an evidence dossier of human work for monetization appeals.",
+      "category": "content-production"
+    },
+    {
+      "name": "pandora-direction",
+      "source": "./plugins/pandora-direction",
+      "description": "Integration with PANDORA (a separately installed local video studio) and a local collage kit: pick styles by content, score script and aesthetics separately, keep the channel's identity. Experimental.",
+      "category": "content-production"
+    },
+    {
+      "name": "agent-handoff",
+      "source": "./plugins/agent-handoff",
+      "description": "Multi-agent hygiene: backup-agent rules, a handoff file convention, a SessionStart hook, and safe git practice for several agents on one branch.",
+      "category": "content-production"
+    }
+  ]
+}

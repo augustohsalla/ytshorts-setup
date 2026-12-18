@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Channels Dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #e0781c; --series-3: #1f9d6b; --series-4: #8a55d6; --series-5: #d6447e; --series-6: #7a8a99; --muted-line: #c9c9c9; --good: #006c10; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #f0913a; --series-3: #3cba86; --series-4: #a275ea; --series-5: #ea6b9b; --series-6: #95a3b0; --muted-line: #4a4a4a; --good: #53c556; --critical: #eb6263;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-2: #f0913a; --series-3: #3cba86; --series-4: #a275ea; --series-5: #ea6b9b; --series-6: #95a3b0; --muted-line: #4a4a4a; --good: #53c556; --critical: #eb6263;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 16px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 15px; margin: 0 0 4px; }
+.sub { color: var(--ink-2); font-size: 13px; }
+select { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px; margin-bottom: 16px; min-width: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+.tile .k { color: var(--ink-2); font-size: 12px; }
+.tile .v { font-size: 26px; font-weight: 600; margin-top: 2px; }
+.tile .n { color: var(--ink-2); font-size: 12px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--ring);
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); white-space: nowrap; display: none; z-index: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); font-size: 12px; margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.empty { color: var(--ink-2); padding: 24px 0; text-align: center; }
+.bar { height: 8px; background: var(--grid); border-radius: 4px; overflow: hidden; margin: 6px 0 2px; }
+.bar > div { height: 100%; background: var(--series-1); border-radius: 4px; min-width: 2px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+th { color: var(--ink-2); font-weight: 600; cursor: pointer; user-select: none; }
+th[data-dir="asc"]::after { content: " ▲"; } th[data-dir="desc"]::after { content: " ▼"; }
+td.title { white-space: normal; min-width: 220px; }
+a { color: var(--series-1); }
+tr:hover td { background: color-mix(in srgb, var(--series-1) 6%, transparent); }
+.flag-low { color: var(--critical); } .flag-high { color: var(--good); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.minibar { display: inline-block; width: 60px; height: 6px; background: var(--grid); border-radius: 3px; vertical-align: middle; overflow: hidden; }
+.minibar > span { display: block; height: 100%; }
+.tabs { margin-left: auto; display: flex; gap: 4px; }
+.tabs a { padding: 4px 12px; border-radius: 6px; border: 1px solid var(--ring); text-decoration: none; color: var(--ink-2); }
+.tabs a.on { background: var(--series-1); border-color: var(--series-1); color: #fff; }
+.banner { border-left: 4px solid var(--series-2); }
+.goal .v { font-size: 22px; font-weight: 600; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.note { color: var(--ink-2); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="ch-title">All channels</h1>
+    <select id="ch-pick" aria-label="View"></select>
+    <span class="sub" id="ch-meta"></span>
+    <nav class="tabs" aria-label="Platform"><a href="#" id="tab-yt">YouTube</a><a href="#tiktok" id="tab-tt">TikTok</a></nav>
+  </header>
+
+<div id="v-tt" hidden>
+  <section class="card banner" id="tt-banner" hidden></section>
+  <section class="row" id="tt-goals"></section>
+  <section class="tiles" id="tt-tiles"></section>
+  <section class="card">
+    <h2>Videos</h2>
+    <div class="sub">Cut A = reach (26–45 s). Cut B = 61+ s, the only one Creator Rewards pays. "YouTube, same age" = views the YouTube Short of the same block(s) had at the same hours after publishing.</div>
+    <div class="scroll"><table id="t-tt"></table></div>
+    <div class="note">Data from TikTok Studio, recorded with <code>tiktok.py</code> (no API yet). Engagement = (likes + comments + shares + saves) / views.</div>
+  </section>
+  <section class="card">
+    <h2>First 48 hours on TikTok</h2>
+    <div class="sub">Views by hours since post, one line per read. Appears after a video has 2 reads.</div>
+    <div class="chart" id="c-tt48"></div>
+  </section>
+</div>
+
+<div id="v-all" hidden>
+  <section class="tiles" id="a-tiles"></section>
+
+  <section class="card">
+    <h2>Channels</h2>
+    <div class="sub">Click a channel to open its page.</div>
+    <div class="scroll"><table id="t-channels"></table></div>
+    <div class="note">Share of 7 days: each channel's part of the views all channels got in the last 7 days. Top video: most views in the last 24 h.</div>
+  </section>
+
+  <section class="card">
+    <h2>Video views over time, by channel</h2>
+    <div class="legend" id="lg-all"></div>
+    <div class="chart" id="c-all"></div>
+  </section>
+
+  <section class="card">
+    <h2>Top videos, all channels</h2>
+    <div class="sub">Sorted by views in the last 24 h. Click a column to re-sort.</div>
+    <div class="scroll"><table id="t-top"></table></div>
+  </section>
+</div>
+
+<div id="v-ch" hidden>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="card">
+    <h2>YPP progress</h2>
+    <div class="row" id="ypp"></div>
+  </section>
+
+  <section class="row">
+    <div class="card"><h2>Video views over time</h2><div class="sub">Sum of public video views at each snapshot</div><div class="chart" id="c-views"></div></div>
+    <div class="card"><h2>Subscribers over time</h2><div class="sub">Rounded by YouTube</div><div class="chart" id="c-subs"></div></div>
+  </section>
+
+  <section class="card">
+    <h2>First 48 hours</h2>
+    <div class="sub">Views by hours since publish. Hover a table row to highlight its video.</div>
+    <div class="legend" id="lg-48"></div>
+    <div class="chart" id="c-48"></div>
+  </section>
+
+  <section class="card">
+    <h2>Videos</h2>
+    <div class="scroll"><table id="t-videos"></table></div>
+    <div class="note">"vs median" compares each video with the median of 3+ older videos of the same kind at the same age. Δ 24 h is interpolated between snapshots.</div>
+  </section>
+
+  <section class="card">
+    <h2>By series, form and hook</h2>
+    <div class="scroll"><table id="t-groups"></table></div>
+    <div class="note">Fewer than 5 videos in a group: treat it as a hint, not a result.</div>
+  </section>
+
+</div>
+
+  <p class="note">Public stats only (YouTube Data API). Watch time, retention, CTR, TV share and traffic sources arrive with phase 2 (Analytics API, OAuth). Built <span id="built"></span> (São Paulo time).</p>
+</main>
+
+<script>
+const DATA = /*__DATA__*/null;
+const nf = new Intl.NumberFormat("en-US");
+const fmt = (x, d = 0) => x == null ? "—" : nf.format(Number(x.toFixed(d)));
+const short = x => x == null ? "—" : x >= 1e6 ? (x / 1e6).toFixed(1) + "M" : x >= 1e4 ? (x / 1e3).toFixed(0) + "k" : x >= 1e3 ? (x / 1e3).toFixed(1) + "k" : fmt(x);
+const spTime = s => new Date(s).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const ageFmt = h => h < 48 ? fmt(h, 0) + " h" : fmt(h / 24, 0) + " d";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+
+/* Line chart: series = [{name, pts:[[x,y]], color, width, dash, hover}], one y-axis. */
+function lineChart(host, { series, xFmt, yFmt = short, xMin, xMax, xTicks, height = 220 }) {
+  host.innerHTML = "";
+  const all = series.flatMap(s => s.pts);
+  if (all.length < 2) { host.innerHTML = '<div class="empty">Needs at least 2 snapshots. Run collect.py again later.</div>'; return null; }
+  const W = Math.max(280, Math.round(host.clientWidth || 560)), H = height, L = 44, R = 12, T = 8, B = 24;
+  const x0 = xMin ?? Math.min(...all.map(p => p[0])), x1 = xMax ?? Math.max(...all.map(p => p[0]));
+  const yMax = Math.max(4, niceMax(Math.max(...all.map(p => p[1]))));  // counts: at least 0..4 so ticks stay whole numbers
+  const sx = x => L + (W - L - R) * (x1 === x0 ? 0.5 : (x - x0) / (x1 - x0));
+  const sy = y => T + (H - T - B) * (1 - y / yMax);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host);
+  for (let i = 0; i <= 4; i++) {
+    const y = yMax * i / 4;
+    el("line", { x1: L, x2: W - R, y1: sy(y), y2: sy(y), stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
+    el("text", { x: L - 6, y: sy(y) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = yFmt(y);
+  }
+  const ticks = xTicks || [0, 1, 2, 3].map(i => x0 + (x1 - x0) * i / 3);
+  ticks.forEach((t, i) => el("text", { x: sx(t), y: H - 6, "text-anchor": i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle", class: "tick" }, svg).textContent = xFmt(t));
+  const paths = series.map(s => el("path", {
+    d: s.pts.map((p, i) => (i ? "L" : "M") + sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1)).join(""),
+    fill: "none", stroke: s.color, "stroke-width": s.width || 2, "stroke-dasharray": s.dash || "", "stroke-linejoin": "round", "stroke-linecap": "round"
+  }, svg));
+  // hover layer: crosshair + tooltip on the series marked hover (default: all)
+  const tip = document.createElement("div"); tip.className = "tip"; host.appendChild(tip);
+  const cross = el("line", { y1: T, y2: H - B, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const dots = series.map(s => el("circle", { r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg));
+  const hit = el("rect", { x: L, y: T, width: W - L - R, height: H - T - B, fill: "transparent" }, svg);
+  const hide = () => { cross.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); tip.style.display = "none"; };
+  hit.addEventListener("mouseleave", hide);
+  hit.addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), mx = (ev.clientX - r.left) * W / r.width;
+    const xv = x0 + (mx - L) / (W - L - R) * (x1 - x0);
+    let best = null;
+    series.forEach((s, i) => { if (s.hover === false) return; s.pts.forEach(p => { const d = Math.abs(p[0] - xv); if (!best || d < best.d) best = { d, x: p[0] }; }); });
+    if (!best) return hide();
+    cross.setAttribute("x1", sx(best.x)); cross.setAttribute("x2", sx(best.x)); cross.setAttribute("visibility", "visible");
+    const lines = [];
+    series.forEach((s, i) => {
+      const p = s.hover === false ? null : s.pts.find(q => q[0] === best.x);
+      if (p) { dots[i].setAttribute("cx", sx(p[0])); dots[i].setAttribute("cy", sy(p[1])); dots[i].setAttribute("visibility", "visible"); lines.push(`${esc(s.name)}: <b>${fmt(p[1])}</b>`); }
+      else dots[i].setAttribute("visibility", "hidden");
+    });
+    tip.innerHTML = `<div class="sub">${esc(xFmt(best.x))}</div>` + lines.join("<br>");
+    tip.style.display = "block";
+    const px = sx(best.x) / W * r.width;
+    tip.style.left = Math.min(px + 12, r.width - tip.offsetWidth) + "px"; tip.style.top = "8px";
+  });
+  return { paths, series };
+}
+
+function render(ch) {
+  document.getElementById("ch-title").textContent = ch.title;
+  document.getElementById("ch-meta").textContent = `Last snapshot ${spTime(ch.t)} · ${ch.snap_count} snapshot${ch.snap_count > 1 ? "s" : ""}`;
+  const tiles = [
+    ["Subscribers", fmt(ch.subs), "rounded by YouTube"],
+    ["Video views", fmt(ch.video_views), `channel counter: ${fmt(ch.channel_views)}`],
+    ["Views, last 24 h", fmt(ch.d24), "estimated"],
+    ["Views, last 7 days", fmt(ch.d7), "estimated"],
+    ["Public videos", fmt(ch.n_short + ch.n_long), `${ch.n_short} Shorts · ${ch.n_long} long`],
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(([k, v, n]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+
+  const pct = ch.ypp_shorts_90d / 20e6 * 100;
+  document.getElementById("ypp").innerHTML = `
+    <div><div class="k sub">Long-video watch hours (365 days), goal 8,000</div><div class="tile v" style="border:0;padding:0">—</div>
+      <div class="bar"><div style="width:0"></div></div><div class="note">Needs the Analytics API (phase 2).</div></div>
+    <div><div class="k sub">Shorts views (90 days), goal 20,000,000</div><div class="tile v" style="border:0;padding:0">${fmt(ch.ypp_shorts_90d)}</div>
+      <div class="bar"><div style="width:${Math.min(100, pct)}%"></div></div><div class="note">${pct.toFixed(4)}% · public view counter; YouTube's YPP count may differ.</div></div>`;
+
+  const tl = ch.timeline.map(p => [Date.parse(p.t), p.views]);
+  const dfmt = x => spTime(x);
+  lineChart(document.getElementById("c-views"), { series: [{ name: "Views", pts: tl, color: "var(--series-1)" }], xFmt: dfmt });
+  const sub = ch.timeline.filter(p => p.subs != null).map(p => [Date.parse(p.t), p.subs]);
+  lineChart(document.getElementById("c-subs"), { series: [{ name: "Subscribers", pts: sub, color: "var(--series-1)" }], xFmt: dfmt });
+
+  // First 48 h
+  const vids = ch.videos;
+  const hasMed = Object.keys(ch.median_curve).length > 1;
+  document.getElementById("lg-48").innerHTML =
+    `<span><i style="border-color:var(--muted-line)"></i>Each video</span><span><i style="border-color:var(--series-1)"></i>Highlighted video</span>` +
+    (hasMed ? `<span><i style="border-color:var(--ink);border-top-style:dashed"></i>Channel median</span>` : `<span>Median appears once 3 videos reach the same age</span>`);
+  const curveSeries = vids.map(v => ({ id: v.id, name: v.title.slice(0, 40), pts: [[0, 0], ...Object.entries(v.curve).map(([h, y]) => [+h, y])], color: "var(--muted-line)", width: 1.5 }));
+  if (hasMed) curveSeries.push({ id: "_med", name: "Median", pts: [[0, 0], ...Object.entries(ch.median_curve).map(([h, y]) => [+h, y])], color: "var(--ink)", dash: "5 4" });
+  const c48 = lineChart(document.getElementById("c-48"), { series: curveSeries, xFmt: h => h + " h", xMin: 0, xMax: 48, xTicks: [0, 12, 24, 36, 48], height: 260 });
+  const highlight = id => { if (!c48) return; c48.series.forEach((s, i) => { if (s.id === "_med") return; const on = s.id === id; c48.paths[i].setAttribute("stroke", on ? "var(--series-1)" : "var(--muted-line)"); c48.paths[i].setAttribute("stroke-width", on ? 2.5 : 1.5); if (on) c48.paths[i].parentNode.appendChild(c48.paths[i]); }); };
+  if (vids[0]) highlight(vids[0].id);
+
+  // Videos table
+  const cols = [
+    ["Title", v => v.title, v => `<a href="https://youtu.be/${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a>`, "title"],
+    ["Kind", v => v.kind], ["Series", v => v.series], ["Form", v => v.form],
+    ["Published", v => v.pub, v => spTime(v.pub * 1000)],
+    ["Age", v => v.age_h, v => ageFmt(v.age_h), "num"],
+    ["Views", v => v.v ?? 0, v => fmt(v.v), "num"],
+    ["Views/h", v => v.vph ?? -1, v => fmt(v.vph, 1), "num"],
+    ["Δ 24 h", v => v.d24 ?? -1, v => fmt(v.d24), "num"],
+    ["Likes", v => v.l ?? 0, v => fmt(v.l), "num"],
+    ["Comments", v => v.c ?? 0, v => fmt(v.c), "num"],
+    ["Likes/1k", v => v.lk1k ?? -1, v => fmt(v.lk1k, 1), "num"],
+    ["vs median", v => v.peer_med ? v.v / v.peer_med : -1, v => {
+      if (!v.peer_med) return `<span class="sub">n/a (${v.peer_n} peers)</span>`;
+      const r = v.v / v.peer_med, cls = r < 0.8 ? "flag-low" : r > 1.2 ? "flag-high" : "";
+      return `<span class="${cls}">${r < 0.8 ? "▼ " : r > 1.2 ? "▲ " : ""}${(r * 100).toFixed(0)}%</span>`;
+    }, "num"],
+  ];
+  sortable(document.getElementById("t-videos"), cols, vids, tr => tr.addEventListener("mouseenter", () => highlight(tr.dataset.id)));
+
+  const gcols = [
+    ["Group", g => g.dim], ["Value", g => g.val], ["Kind", g => g.kind],
+    ["Videos", g => g.n, g => g.n < 5 ? `${g.n} <span class="sub">(small)</span>` : g.n, "num"],
+    ["Median views", g => g.med_views ?? -1, g => fmt(g.med_views), "num"],
+    ["Median views/h", g => g.med_vph ?? -1, g => fmt(g.med_vph, 1), "num"],
+  ];
+  sortable(document.getElementById("t-groups"), gcols, ch.groups);
+}
+
+function sortable(table, cols, rows, onRow) {
+  let key = null, dir = 1;
+  const draw = () => {
+    const data = key == null ? rows : [...rows].sort((a, b) => { const x = cols[key][1](a), y = cols[key][1](b); return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+    table.innerHTML = "<thead><tr>" + cols.map((c, i) => `<th class="${c[3] === "num" ? "num" : ""}" data-i="${i}" ${i === key ? `data-dir="${dir > 0 ? "asc" : "desc"}"` : ""}>${c[0]}</th>`).join("") + "</tr></thead><tbody>" +
+      (data.length ? data.map(r => `<tr data-id="${esc(r.id || "")}">` + cols.map(c => `<td class="${c[3] || ""}">${c[2] ? c[2](r) : esc(c[1](r))}</td>`).join("") + "</tr>").join("") : `<tr><td colspan="${cols.length}" class="empty">No videos yet</td></tr>`) + "</tbody>";
+    table.querySelectorAll("th").forEach(th => th.onclick = () => { const i = +th.dataset.i; dir = key === i ? -dir : (cols[i][3] === "num" ? -1 : 1); key = i; draw(); });
+    if (onRow) table.querySelectorAll("tbody tr").forEach(onRow);
+  };
+  draw();
+}
+
+document.getElementById("built").textContent = DATA.built;
+const COLORS = [1, 2, 3, 4, 5, 6].map(i => `var(--series-${i})`);
+const colorOf = slug => COLORS[DATA.channels.findIndex(c => c.slug === slug) % COLORS.length];
+const pick = document.getElementById("ch-pick");
+pick.innerHTML = `<option value="all">All channels (${DATA.channels.length})</option>` +
+  DATA.channels.map(c => `<option value="${esc(c.slug)}">${esc(c.title)}</option>`).join("");
+
+function renderAll() {
+  const P = DATA.portfolio, chans = DATA.channels;
+  document.getElementById("ch-title").textContent = "All channels";
+  const lastT = chans.map(c => c.t).sort().pop();
+  document.getElementById("ch-meta").textContent = `Last snapshot ${spTime(lastT)} · ${chans.length} channel${chans.length > 1 ? "s" : ""} live` + (P.pending.length ? ` · ${P.pending.length} waiting for a first snapshot` : "");
+  const tiles = [
+    ["Channels", fmt(chans.length), P.pending.length ? `+${P.pending.length} without data yet` : "with data"],
+    ["Subscribers", fmt(P.subs), "sum, rounded by YouTube"],
+    ["Video views", fmt(P.video_views), "all public videos"],
+    ["Views, last 24 h", fmt(P.d24), "estimated"],
+    ["Views, last 7 days", fmt(P.d7), "estimated"],
+    ["Public videos", fmt(P.n_short + P.n_long), `${P.n_short} Shorts · ${P.n_long} long`],
+  ];
+  document.getElementById("a-tiles").innerHTML = tiles.map(([k, v, n]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+
+  const byId = Object.fromEntries(P.videos.map(v => [v.id, v]));
+  const rows = chans.map(c => ({ ...c, share: P.d7 ? c.d7 / P.d7 : null, ypp: c.ypp_shorts_90d / 20e6 * 100, topv: byId[c.top] }))
+    .concat(P.pending.map(slug => ({ slug, title: slug, pending: true })));
+  const ccols = [
+    ["Channel", c => c.title, c => c.pending ? `${esc(c.slug)} <span class="sub">(no snapshot yet)</span>` : `<a href="#${esc(c.slug)}"><i class="dot" style="background:${colorOf(c.slug)}"></i>${esc(c.title)}</a>`, "title"],
+    ["Subscribers", c => c.subs ?? -1, c => fmt(c.subs), "num"],
+    ["Video views", c => c.video_views ?? -1, c => fmt(c.video_views), "num"],
+    ["Δ 24 h", c => c.d24 ?? -1, c => fmt(c.d24), "num"],
+    ["Δ 7 days", c => c.d7 ?? -1, c => fmt(c.d7), "num"],
+    ["Share of 7 days", c => c.share ?? -1, c => c.share == null ? "—" : `<span class="minibar"><span style="width:${(c.share * 100).toFixed(1)}%;background:${colorOf(c.slug)}"></span></span> ${(c.share * 100).toFixed(0)}%`, "num"],
+    ["Shorts", c => c.n_short ?? -1, c => fmt(c.n_short), "num"],
+    ["Long", c => c.n_long ?? -1, c => fmt(c.n_long), "num"],
+    ["Last publish", c => c.last_pub ?? -1, c => c.last_pub ? spTime(c.last_pub * 1000) : "—"],
+    ["Shorts YPP (90 d)", c => c.ypp ?? -1, c => c.pending ? "—" : c.ypp.toFixed(3) + "%", "num"],
+    ["Top video (24 h)", c => c.topv ? c.topv.title : "", c => c.topv ? `<a href="https://youtu.be/${c.topv.id}" target="_blank" rel="noopener">${esc(c.topv.title)}</a>` : "—", "title"],
+  ];
+  sortable(document.getElementById("t-channels"), ccols, rows);
+
+  const tl = P.timeline.map(p => [Date.parse(p.t), p.by]);
+  const series = chans.map(c => ({ name: c.title, pts: tl.map(([t, by]) => [t, by[c.slug] ?? 0]), color: colorOf(c.slug), width: 2 }));
+  if (chans.length > 1) series.push({ name: "Total", pts: tl.map(([t, by]) => [t, Object.values(by).reduce((a, b) => a + b, 0)]), color: "var(--ink)", dash: "5 4", width: 1.5 });
+  document.getElementById("lg-all").innerHTML = series.map(s => `<span><i style="border-color:${s.color}${s.dash ? ";border-top-style:dashed" : ""}"></i>${esc(s.name)}</span>`).join("");
+  lineChart(document.getElementById("c-all"), { series, xFmt: x => spTime(x), height: 240 });
+
+  const tcols = [
+    ["Title", v => v.title, v => `<a href="https://youtu.be/${v.id}" target="_blank" rel="noopener">${esc(v.title)}</a>`, "title"],
+    ["Channel", v => v.channel_title, v => `<i class="dot" style="background:${colorOf(v.channel)}"></i>${esc(v.channel_title)}`],
+    ["Kind", v => v.kind], ["Series", v => v.series],
+    ["Age", v => v.age_h, v => ageFmt(v.age_h), "num"],
+    ["Views", v => v.v ?? 0, v => fmt(v.v), "num"],
+    ["Δ 24 h", v => v.d24 ?? -1, v => fmt(v.d24), "num"],
+    ["Views/h", v => v.vph ?? -1, v => fmt(v.vph, 1), "num"],
+    ["Likes/1k", v => v.lk1k ?? -1, v => fmt(v.lk1k, 1), "num"],
+  ];
+  const top = [...P.videos].sort((a, b) => (b.d24 ?? b.v ?? 0) - (a.d24 ?? a.v ?? 0)).slice(0, 20);
+  sortable(document.getElementById("t-top"), tcols, top);
+}
+
+function renderTT() {
+  const T = (DATA.tiktok || [])[0];
+  document.getElementById("ch-title").textContent = "TikTok";
+  const banner = document.getElementById("tt-banner");
+  if (!T) { banner.hidden = false; banner.innerHTML = "No dashboard/tiktok.json yet."; return; }
+  document.getElementById("ch-meta").textContent = `${T.title} · ${T.handle || "handle not confirmed"}` + (T.account_t ? ` · account read ${spTime(T.account_t)}` : "");
+  banner.hidden = T.n_posted > 0;
+  banner.innerHTML = `<h2>Waiting for the first post</h2><div class="sub">${T.videos.length} videos are queued (${T.videos.filter(v => v.cut === "A").length} cut A, ${T.videos.filter(v => v.cut === "B").length} cut B). ${T.handle ? "" : esc(T.handle_note || "")}</div>
+    <div class="note">After a post: <code>python tiktok.py post &lt;id&gt; --url …</code>, then <code>tiktok.py stats &lt;id&gt; --views … --likes …</code> and <code>tiktok.py account --followers … --views-30d …</code>, then <code>build.py</code>.</div>`;
+
+  const G = T.goals, goal = (label, val, target, note) => {
+    const pct = val == null ? 0 : Math.min(100, val / target * 100);
+    return `<div class="goal"><div class="sub">${label}</div><div class="v">${val == null ? "—" : fmt(val)} <span class="sub">/ ${fmt(target)}</span></div>
+      <div class="bar"><div style="width:${pct}%"></div></div><div class="note">${val == null ? "not read yet" : pct.toFixed(1) + "%"} · ${note}</div></div>`;
+  };
+  document.getElementById("tt-goals").innerHTML =
+    `<div class="card"><h2>TikTok Shop affiliate</h2>${goal("Followers", T.followers, G.shop_followers, "decide on the Shop at 1,000 (CONTEXT)")}</div>
+     <div class="card"><h2>Creator Rewards</h2>${goal("Followers", T.followers, G.rewards_followers, "10,000 needed")}${goal("Views, last 30 days", T.views_30d, G.rewards_views_30d, "100,000 needed; only 61+ s videos (cut B) earn")}</div>`;
+
+  const posted = T.videos.filter(v => v.posted);
+  const best = posted.filter(v => v.views != null).sort((a, b) => b.views - a.views)[0];
+  const medv = (xs => { xs = xs.filter(x => x != null).sort((a, b) => a - b); return xs.length ? (xs.length % 2 ? xs[(xs.length - 1) / 2] : (xs[xs.length / 2 - 1] + xs[xs.length / 2]) / 2) : null; })(posted.map(v => v.views));
+  document.getElementById("tt-tiles").innerHTML = [
+    ["Followers", fmt(T.followers), T.account_t ? "read " + spTime(T.account_t) : "not read yet"],
+    ["Views, last 30 days", fmt(T.views_30d), "from TikTok Studio"],
+    ["Posted", `${posted.length} / ${T.videos.length}`, "queued videos"],
+    ["Views, all posts", fmt(T.total_views), "latest read of each video"],
+    ["Median views", fmt(medv), "per posted video"],
+    ["Best video", best ? esc(best.id) : "—", best ? fmt(best.views) + " views" : "no reads yet"],
+  ].map(([k, v, n]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+
+  const ytCell = v => !v.yt.length ? '<span class="sub">not public on YouTube</span>' :
+    v.yt.map(y => `<a href="https://youtu.be/${y.id}" target="_blank" rel="noopener">${fmt(y.views)}</a>`).join(" + ");
+  const cols = [
+    ["Video", v => v.id, v => v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.id)}</a>` : esc(v.id)],
+    ["Cut", v => v.cut, v => v.cut === "B" ? "B · 61+ s" : "A · reach"],
+    ["Blocks", v => v.blocks.join("+")], ["Form", v => v.form], ["Series", v => v.series],
+    ["Posted", v => v.posted ?? Infinity, v => v.posted ? spTime(v.posted * 1000) : '<span class="sub">queued</span>'],
+    ["Age", v => v.age_h ?? -1, v => v.age_h == null ? "—" : ageFmt(v.age_h), "num"],
+    ["Views", v => v.views ?? -1, v => fmt(v.views), "num"],
+    ["YouTube, same age", v => v.yt_same_age ?? -1, v => fmt(v.yt_same_age), "num"],
+    ["TikTok vs YouTube", v => v.views != null && v.yt_same_age ? v.views / v.yt_same_age : -1, v => {
+      if (v.views == null || !v.yt_same_age) return "—";
+      const r = v.views / v.yt_same_age, cls = r < 0.8 ? "flag-low" : r > 1.2 ? "flag-high" : "";
+      return `<span class="${cls}">${r.toFixed(1)}×</span>`;
+    }, "num"],
+    ["YouTube now", v => v.yt.reduce((a, y) => a + (y.views || 0), 0), ytCell, "num"],
+    ["Likes", v => v.likes ?? -1, v => fmt(v.likes), "num"],
+    ["Comments", v => v.comments ?? -1, v => fmt(v.comments), "num"],
+    ["Shares", v => v.shares ?? -1, v => fmt(v.shares), "num"],
+    ["Saves", v => v.saves ?? -1, v => fmt(v.saves), "num"],
+    ["Avg watch", v => v.avg_watch_s ?? -1, v => v.avg_watch_s == null ? "—" : fmt(v.avg_watch_s, 1) + " s", "num"],
+    ["% to end", v => v.full_pct ?? -1, v => v.full_pct == null ? "—" : fmt(v.full_pct, 1) + "%", "num"],
+    ["Engagement", v => v.eng ?? -1, v => v.eng == null ? "—" : fmt(v.eng, 1) + "%", "num"],
+  ];
+  sortable(document.getElementById("t-tt"), cols, T.videos);
+
+  const curves = T.videos.filter(v => v.curve.filter(p => p[0] <= 48).length >= 1 && v.curve.length >= 2);
+  const host = document.getElementById("c-tt48");
+  if (!curves.length) host.innerHTML = '<div class="empty">No video with 2 reads yet.</div>';
+  else lineChart(host, { series: curves.map((v, i) => ({ name: v.id, pts: [[0, 0], ...v.curve.filter(p => p[0] <= 48)], color: COLORS[i % COLORS.length], width: 2 })), xFmt: h => h + " h", xMin: 0, xMax: 48, xTicks: [0, 12, 24, 36, 48], height: 240 });
+}
+
+function route() {
+  const slug = decodeURIComponent(location.hash.slice(1));
+  const tt = slug === "tiktok";
+  const ch = !tt && DATA.channels.find(c => c.slug === slug);
+  document.getElementById("v-tt").hidden = !tt;
+  document.getElementById("v-all").hidden = tt || !!ch;
+  document.getElementById("v-ch").hidden = tt || !ch;
+  pick.hidden = tt;
+  document.getElementById("tab-yt").classList.toggle("on", !tt);
+  document.getElementById("tab-tt").classList.toggle("on", tt);
+  if (tt) return renderTT();
+  pick.value = ch ? ch.slug : "all";
+  if (ch) render(ch); else renderAll();
+}
+pick.onchange = () => { location.hash = pick.value === "all" ? "" : pick.value; if (pick.value === "all") route(); };
+addEventListener("hashchange", route);
+route();
+let rsz; let lastW = innerWidth; addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => { if (innerWidth !== lastW) { lastW = innerWidth; route(); } }, 150); });
+</script>
+</body>
+</html>

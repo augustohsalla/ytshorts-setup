@@ -1,0 +1,14 @@
+{
+  "name": "shorts-pipeline",
+  "version": "0.1.0",
+  "description": "The weekly orchestrator that chains every other skill in order with gates between steps; supports long-first and shorts-first strategy.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "pipeline",
+    "orchestration",
+    "youtube-shorts"
+  ]
+}

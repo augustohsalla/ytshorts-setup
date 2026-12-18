@@ -1,0 +1,4 @@
+{
+  "_note": "slug -> YouTube channel ID (starts with UC). One line per channel; the slug is the folder name under runs/ and channels/.",
+  "my-channel": "UCxxxxxxxxxxxxxxxxxxxxxx"
+}

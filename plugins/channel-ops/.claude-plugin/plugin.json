@@ -1,0 +1,15 @@
+{
+  "name": "channel-ops",
+  "version": "0.1.0",
+  "description": "Create, review and run channels as a portfolio: channel profiles, a channel creator (name/handle check, art, package), an independent reviewer, performance review and the launch-gate strategy.",
+  "author": {
+    "name": "YTShortsSetup"
+  },
+  "license": "MIT",
+  "keywords": [
+    "channels",
+    "portfolio",
+    "strategy",
+    "youtube-shorts"
+  ]
+}

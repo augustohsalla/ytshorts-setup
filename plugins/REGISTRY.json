@@ -1,0 +1,65 @@
+{
+  "_doc": "Repo-level registry (not a Claude Code file). tier: portable = self-contained, extractable to a global skill set; orchestrator = needs the plugins in depends_on; reference-engine = code you adapt; integration = needs third-party software installed separately. See docs/extraction-guide.md.",
+  "plugins": {
+    "shorts-research": {
+      "tier": "portable",
+      "depends_on": [],
+      "description": "Find what is spreading in a niche and turn it into original angles: trend scouting (YouTube Data API, outlier math, format and thumbnail playbooks) and idea generation."
+    },
+    "shorts-writing": {
+      "tier": "portable",
+      "depends_on": [],
+      "description": "The writing layer of a Short: hooks, the script (retention, loops, VVSA) and the text around it (title, description, hashtags, on-screen text, pinned comment)."
+    },
+    "shorts-integrity": {
+      "tier": "portable",
+      "depends_on": [],
+      "description": "The gates that keep a channel honest and monetizable: a fact-checker with an enforceable, hash-based verdict record, and an originality guard with batch-variety and hook-overlap checks."
+    },
+    "channel-ops": {
+      "tier": "portable",
+      "depends_on": [],
+      "description": "Create, review and run channels as a portfolio: channel profiles, a channel creator (name/handle check, art, package), an independent reviewer, performance review and the launch-gate strategy."
+    },
+    "shorts-pipeline": {
+      "tier": "orchestrator",
+      "depends_on": [
+        "shorts-research",
+        "shorts-writing",
+        "shorts-integrity",
+        "channel-ops",
+        "shorts-production"
+      ],
+      "description": "The weekly orchestrator that chains every other skill in order with gates between steps; supports long-first and shorts-first strategy."
+    },
+    "shorts-production": {
+      "tier": "reference-engine",
+      "depends_on": [],
+      "description": "From an approved script to files: a data-driven block renderer (a Short is a JSON spec), long-video assembly from a reusable spine kit, thumbnails, footage tools, free (Edge TTS) and paid (ElevenLabs) voices."
+    },
+    "distribution": {
+      "tier": "portable",
+      "depends_on": [
+        "shorts-production"
+      ],
+      "description": "Getting the same checked blocks to platforms: a TikTok adaptation skill (reach cut and paid cut) and a post-publish pinned-comment follow-up."
+    },
+    "channel-analytics": {
+      "tier": "portable",
+      "depends_on": [],
+      "description": "Local, on-demand metrics: a static dashboard fed by the YouTube Data API snapshots and Studio reads, a per-Short scoreboard, and an evidence dossier of human work for monetization appeals."
+    },
+    "pandora-direction": {
+      "tier": "integration",
+      "depends_on": [
+        "shorts-production"
+      ],
+      "description": "Integration with PANDORA (a separately installed local video studio) and a local collage kit: pick styles by content, score script and aesthetics separately, keep the channel's identity. Experimental."
+    },
+    "agent-handoff": {
+      "tier": "portable",
+      "depends_on": [],
+      "description": "Multi-agent hygiene: backup-agent rules, a handoff file convention, a SessionStart hook, and safe git practice for several agents on one branch."
+    }
+  }
+}
